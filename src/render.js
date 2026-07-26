@@ -1,5 +1,23 @@
 import { CONFIG, tierColor } from './config.js';
 
+// 과일별 누적 회전각(구름 연출용, 시각 전용). id → angle.
+const spin = new Map();
+
+// 상단 중앙 재시작 버튼 (가상 좌표). input과 공유.
+export function restartButton() {
+  return { x: CONFIG.virtualW / 2 - 16, y: 6, w: 32, h: 22 };
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 function circle(ctx, x, y, r, fill, stroke) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -73,10 +91,23 @@ export function render(ctx, state) {
   ctx.setLineDash([]);
 
   // 과일들
+  const live = new Set();
   for (const f of state.fruits) {
+    live.add(f.id);
+    // 구름: 수평 이동량 / 반지름 만큼 회전각 누적 (dθ = dx/r). 시각 전용, sim 무영향.
+    const vx = f.x - f.px;
+    const ang = (spin.get(f.id) || 0) + vx / f.r;
+    spin.set(f.id, ang);
+
     circle(ctx, f.x, f.y, f.r, tierColor(f.tier), 'rgba(0,0,0,0.28)');
-    drawFace(ctx, f.x, f.y, f.r);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(ang);
+    drawFace(ctx, 0, 0, f.r);
+    ctx.restore();
   }
+  // 사라진 과일의 회전 상태 정리
+  for (const id of spin.keys()) if (!live.has(id)) spin.delete(id);
 
   // 현재 낙하 대기 과일 (상단, 반투명 가이드 라인)
   if (state.status === 'playing') {
@@ -108,6 +139,17 @@ export function render(ctx, state) {
   const nt = state.drop.nextTier;
   const nr = Math.min(16, CONFIG.tiers[nt - 1].r);
   circle(ctx, virtualW - 24, 40, nr, tierColor(nt), 'rgba(0,0,0,0.25)');
+
+  // 재시작 버튼 (상단 중앙)
+  const rb = restartButton();
+  ctx.fillStyle = '#2a2540';
+  ctx.strokeStyle = '#413a63'; ctx.lineWidth = 1;
+  roundRect(ctx, rb.x, rb.y, rb.w, rb.h, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#cdd0ff';
+  ctx.font = '15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('↻', rb.x + rb.w / 2, rb.y + 16);
+  ctx.textAlign = 'left';
 
   // 게임오버 오버레이
   if (state.status === 'over') {
