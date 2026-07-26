@@ -8,13 +8,55 @@ function circle(ctx, x, y, r, fill, stroke) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
 }
 
-// 간단한 눈 (과일 캐릭터 느낌)
-function eyes(ctx, x, y, r) {
-  const ex = r * 0.34, ey = -r * 0.1, er = Math.max(2, r * 0.14);
+// 과일이 커질수록 눈만 → 눈썹 → 볼+입 → 벌린 입/하이라이트 순으로 얼굴이 구체화.
+function drawFace(ctx, x, y, r) {
+  const ex = r * 0.34, ey = -r * 0.08;
+  const er = Math.max(1.6, r * 0.15);
+
+  // 눈썹 (r>=27부터)
+  if (r >= 27) {
+    ctx.strokeStyle = 'rgba(30,25,30,0.75)';
+    ctx.lineWidth = Math.max(1.5, r * 0.05);
+    ctx.lineCap = 'round';
+    const bw = er * 1.1, by = ey - er * 1.7;
+    ctx.beginPath();
+    ctx.moveTo(x - ex - bw, y + by + er * 0.4); ctx.lineTo(x - ex + bw, y + by);
+    ctx.moveTo(x + ex - bw, y + by); ctx.lineTo(x + ex + bw, y + by + er * 0.4);
+    ctx.stroke();
+  }
+
+  // 볼 (r>=42부터)
+  if (r >= 42) {
+    ctx.fillStyle = 'rgba(255,120,140,0.35)';
+    const cx = r * 0.5, cy = r * 0.22, cr = r * 0.13;
+    ctx.beginPath(); ctx.arc(x - cx, y + cy, cr, 0, Math.PI * 2); ctx.arc(x + cx, y + cy, cr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 눈 (흰자 + 검은자 + 반짝임은 r 클 때)
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.arc(x - ex, y + ey, er, 0, Math.PI * 2); ctx.arc(x + ex, y + ey, er, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#232';
-  ctx.beginPath(); ctx.arc(x - ex, y + ey, er * 0.5, 0, Math.PI * 2); ctx.arc(x + ex, y + ey, er * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2a2330';
+  const pr = er * 0.55;
+  ctx.beginPath(); ctx.arc(x - ex, y + ey, pr, 0, Math.PI * 2); ctx.arc(x + ex, y + ey, pr, 0, Math.PI * 2); ctx.fill();
+  if (r >= 34) {
+    ctx.fillStyle = '#fff';
+    const hr = er * 0.22;
+    ctx.beginPath(); ctx.arc(x - ex + pr * 0.4, y + ey - pr * 0.4, hr, 0, Math.PI * 2); ctx.arc(x + ex + pr * 0.4, y + ey - pr * 0.4, hr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 입 (r>=42: 미소 / r>=63: 벌린 입 + 혀)
+  if (r >= 63) {
+    const my = y + r * 0.34, mw = r * 0.26, mh = r * 0.2;
+    ctx.fillStyle = '#7a2b33';
+    ctx.beginPath(); ctx.ellipse(x, my, mw, mh, 0, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = '#ff6b81';
+    ctx.beginPath(); ctx.ellipse(x, my + mh * 0.35, mw * 0.55, mh * 0.5, 0, 0, Math.PI); ctx.fill();
+  } else if (r >= 42) {
+    ctx.strokeStyle = 'rgba(30,25,30,0.8)';
+    ctx.lineWidth = Math.max(1.5, r * 0.05);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x, y + r * 0.18, r * 0.26, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+  }
 }
 
 export function render(ctx, state) {
@@ -32,8 +74,8 @@ export function render(ctx, state) {
 
   // 과일들
   for (const f of state.fruits) {
-    circle(ctx, f.x, f.y, f.r, tierColor(f.tier), 'rgba(0,0,0,0.25)');
-    if (f.r >= 14) eyes(ctx, f.x, f.y, f.r);
+    circle(ctx, f.x, f.y, f.r, tierColor(f.tier), 'rgba(0,0,0,0.28)');
+    drawFace(ctx, f.x, f.y, f.r);
   }
 
   // 현재 낙하 대기 과일 (상단, 반투명 가이드 라인)
@@ -45,7 +87,7 @@ export function render(ctx, state) {
     ctx.beginPath(); ctx.moveTo(state.drop.x, CONFIG.dropY); ctx.lineTo(state.drop.x, virtualH); ctx.stroke();
     ctx.setLineDash([]);
     circle(ctx, state.drop.x, CONFIG.dropY, r, tierColor(t), 'rgba(0,0,0,0.25)');
-    if (r >= 14) eyes(ctx, state.drop.x, CONFIG.dropY, r);
+    drawFace(ctx, state.drop.x, CONFIG.dropY, r);
     ctx.globalAlpha = 1;
   }
 

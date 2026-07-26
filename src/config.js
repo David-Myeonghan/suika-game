@@ -16,18 +16,19 @@ export const CONFIG = {
   mergeTolerance: 0.5, // 접촉 여유(닿은 과일 합체)
   maxTier: 11,
   spawnTiers: [1, 2, 3, 4, 5],
+  // 색상환을 147°씩 도약 + 명도 번갈아 → 인접 단계가 항상 강하게 대비.
   tiers: [
-    { tier: 1, name: 'cherry', r: 12, score: 1, color: '#f2555a' },
-    { tier: 2, name: 'strawberry', r: 16, score: 3, color: '#f2768a' },
-    { tier: 3, name: 'grape', r: 21, score: 6, color: '#9b5de5' },
-    { tier: 4, name: 'dekopon', r: 27, score: 10, color: '#f4a259' },
-    { tier: 5, name: 'orange', r: 34, score: 15, color: '#f79824' },
-    { tier: 6, name: 'apple', r: 42, score: 21, color: '#e63946' },
-    { tier: 7, name: 'pear', r: 52, score: 28, color: '#c5d86d' },
-    { tier: 8, name: 'peach', r: 63, score: 36, color: '#ffb4a2' },
-    { tier: 9, name: 'pineapple', r: 75, score: 45, color: '#ffd60a' },
-    { tier: 10, name: 'melon', r: 88, score: 55, color: '#90be6d' },
-    { tier: 11, name: 'watermelon', r: 100, score: 66, color: '#43aa8b' },
+    { tier: 1, name: 'cherry', r: 12, score: 1, color: '#ee2f2f' },
+    { tier: 2, name: 'strawberry', r: 16, score: 3, color: '#77eead' },
+    { tier: 3, name: 'grape', r: 21, score: 6, color: '#d537e6' },
+    { tier: 4, name: 'dekopon', r: 27, score: 10, color: '#c6f471' },
+    { tier: 5, name: 'orange', r: 34, score: 15, color: '#375ae6' },
+    { tier: 6, name: 'apple', r: 42, score: 21, color: '#ee9577' },
+    { tier: 7, name: 'pear', r: 52, score: 28, color: '#2feeb5' },
+    { tier: 8, name: 'peach', r: 63, score: 36, color: '#ee77dc' },
+    { tier: 9, name: 'pineapple', r: 75, score: 45, color: '#7de637' },
+    { tier: 10, name: 'melon', r: 88, score: 55, color: '#7871f4' },
+    { tier: 11, name: 'watermelon', r: 100, score: 66, color: '#e68f37' },
   ],
 };
 
